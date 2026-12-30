@@ -16,10 +16,10 @@ const LS={g:k=>store('localStorage',k),s:(k,v)=>store('localStorage',k,v)},SS={g
 const JOGOS={};
 /* Ordem dos andares, de baixo para cima */
 const ANDARES=[null,
- {k:'tribunal',nome:'Tribunal do Absurdo',min:3,max:6,minutos:5},
- {k:'falsario',nome:'O Falsário',min:3,max:6,minutos:15},
- {k:'nitro',nome:'Nitroglicerina',min:2,max:6,minutos:8},
- {k:'nave',nome:'Pane na Nave',min:2,max:6,minutos:5}];
+ {k:'tribunal',nome:'Tribunal do Absurdo',min:3,max:12,minutos:8},
+ {k:'falsario',nome:'O Falsário',min:3,max:8,minutos:15},
+ {k:'nitro',nome:'Nitroglicerina',min:1,max:12,minutos:8},
+ {k:'nave',nome:'Pane na Nave',min:2,max:12,minutos:6}];
 /* Um andar pode receber o jogo de dois jeitos:
    1) nitro.js, no encaixe JOGOS.nitro = {info, criar, acao, tique, visao, tela}
    2) nitro.html, uma página completa e independente, que abre dentro do prédio (veja ENCAIXE.md)
@@ -29,7 +29,7 @@ async function procuraPaginas(){const uma=async k=>{if(JOGOS[k])return;if(LINKS[
     if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch(k+'.html',{method:'HEAD',cache:'no-cache'});if(r.ok&&/html/.test(r.headers.get('content-type')||'')&&new URL(r.url).pathname.includes(k)&&!JOGOS[k])JOGOS[k]={info:{},pagina:k+'.html'}}catch(e){}};
   await Promise.race([Promise.all(ANDARES.slice(1).map(a=>uma(a.k))),new Promise(r=>setTimeout(r,3500))])}
 const infoAndar=n=>({...ANDARES[n],...(JOGOS[ANDARES[n].k]?.info||{}),andar:n,k:ANDARES[n].k});
-const MAX_MORADORES=6;
+const MAX_MORADORES=12;
 
 /* ============ REDE ============ */
 const CENTRAIS=(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('b')?.split(',').map(u=>[u]))||[['wss://broker.emqx.io:8084/mqtt'],['wss://broker.hivemq.com:8884/mqtt'],['wss://test.mosquitto.org:8081/mqtt'],['wss://public.cloud.shiftr.io','public','public']];
@@ -142,7 +142,7 @@ class Host{
 const G={me:null,host:null,net:null,v:null,q:[],dl:0};
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ',cleanCode=s=>String(s||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,5);
 const link=()=>location.origin+location.pathname+'#'+G.room;
-const urlSet=u=>{try{history.replaceState(null,'',u)}catch(e){}};
+const urlSet=u=>{try{history.replaceState(history.state,'',u)}catch(e){}};
 const webOK=/^https?:$/.test(location.protocol)&&!!crypto.subtle;
 const jog=id=>G.v?.players.find(p=>p.id===id);
 
@@ -188,6 +188,12 @@ function onView(v){if(G.v&&v.ver<G.v.ver)return;const old=G.v;G.v=v;G.hb=Date.no
   if(!v.players.some(p=>p.id===G.me)){toast('Você saiu da sala');return home()}desenha(v,old)}
 function sair(){if(G.host){LS.s('anfitriao',null);SS.s('host',null)}else act({t:'tchau'});SS.s('id:'+G.room,null);urlSet(location.pathname+location.search);setTimeout(home,150)}
 
+addEventListener('pagehide',()=>{if(G.room&&G.net){LS.s('id:'+G.room,{i:G.me,t:0});LS.s('vivo',0);if(G.host)G.host.save()}});
+addEventListener('pageshow',e=>{if(e.persisted&&G.room)location.reload()});
+/* o gesto de voltar cai nesta mesma tela: a sala continua aberta */
+const guardaVolta=()=>{if(G.room&&!history.state?.rb)try{history.pushState({rb:1},'',location.href)}catch(e){}};
+addEventListener('pointerup',guardaVolta,true);
+addEventListener('popstate',()=>{if(G.room){guardaVolta();toast('Para sair da sala, use o X')}});
 let wl;const wake=async()=>{try{if(navigator.wakeLock&&G.room)wl=await navigator.wakeLock.request('screen')}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&G.room){wake();if(G.net&&!G.host&&G.v)G.net.send('h',{t:'sync',p:G.me})}});
 /* sala que este aparelho criou e ainda pode retomar */
