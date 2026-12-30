@@ -165,7 +165,7 @@ if(RB){REB.RB=RB;for(const m of RB.moradores){const q=IDS.indexOf(m.personagem);
   const manda=(tipo,d)=>parent.postMessage({rebulico:tipo,...d},'*');REB.oi=()=>manda('oi');
   REB.podio=l=>{const v=[...new Set(l.map(x=>x[1]).filter(n=>n>0))].sort((a,b)=>b-a);return Object.fromEntries(l.map(([i,n])=>[i,n>0?Math.max(0,3-v.indexOf(n)):0]))};let foi=false;REB.fim=pontos=>{if(foi||!RB.souAnfitriao)return;foi=true;setTimeout(()=>foi=false,4000);manda('fim',{pontos})};
   REB.todos=dados=>manda('todos',{dados});REB.pede=()=>manda('pede');
-  addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if(e.data.rebulico==='dados')REB.aoReceber?.(e.data.dados);if(e.data.rebulico==='som'){RB.som=e.data.on;REB.aoSom?.(e.data.on)}});
+  addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if(e.data.rebulico==='termina'&&REB.parcial)REB.fim(REB.parcial());if(e.data.rebulico==='dados')REB.aoReceber?.(e.data.dados);if(e.data.rebulico==='som'){RB.som=e.data.on;REB.aoSom?.(e.data.on)}});
   document.documentElement.classList.add('rb');const st=document.createElement('style');st.textContent='.rb #sair,.rb #snd{display:none!important}.rb [style*="margin-top:4"]{margin-top:0!important}.rb [style*="margin-right:52px"]{margin-right:0!important}.rb #topo{left:8px;right:8px}.rb #med{left:12px;right:12px}.rb #ui.j{padding-top:58px}.rb #aviso{top:54px}';document.head.append(st)}
 /* os personagens mais usados já ficam prontos antes da primeira cena */
 const cedo=RB?RB.moradores.map(m=>m.q).filter(q=>q>=0):[1,2,6];for(const q of cedo){for(const h of['ok','medo'])figura(q,h,0,false,0,640);if(RB)setTimeout(()=>{for(const h of['fala','feliz'])POSE[h].forEach((_,k)=>figura(q,h,k,false,0,640))},900)}
