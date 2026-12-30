@@ -24,7 +24,7 @@ h2{font-size:25px}p{margin:0}
 .b:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:2px}.b:disabled{opacity:.45}
 .col{display:flex;flex-direction:column;gap:14px}.row{display:flex;gap:10px}
 .miss{font-size:21px;line-height:1.22;font-weight:800;text-wrap:balance}.vez{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px}.vez span{font:400 16px 'Bowlby One',sans-serif}
-.vd{display:flex;gap:4px}.vd i{width:13px;height:18px;border:3px solid var(--ink);border-radius:3px 3px 5px 5px;background:var(--g)}.vd i.x{background:#8d9494;opacity:.5}
+.raio{display:inline-block;background:#e2361c;color:#fff;border-radius:7px;padding:3px 9px;margin:2px 0 6px;font-weight:800}.vd{display:flex;gap:4px}.vd i{width:13px;height:18px;border:3px solid var(--ink);border-radius:3px 3px 5px 5px;background:var(--g)}.vd i.x{background:#8d9494;opacity:.5}
 .lista{overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:8px;min-height:0}
 .jog{display:flex;align-items:center;gap:8px}.jog button{flex:none;padding:0;cursor:pointer;border:3px solid var(--ink);border-radius:12px;height:62px;width:62px;background:#8ed3c7}
 .jog canvas{width:56px;height:56px;display:block}.jog .rm{width:44px;height:44px;background:#fff;font:800 22px Figtree,sans-serif}
@@ -48,19 +48,72 @@ const rampa=(cs,t)=>{t=clamp(t)*(cs.length-1);const i=Math.min(cs.length-2,t|0);
 
 /* ---------- missões: [nível, segundos, texto] ---------- */
 const MISSOES=[
-[1,30,'Troque o frasco de mão 3 vezes.'],[1,30,'Fique num pé só e conte até 5.'],[1,30,'Diga o alfabeto até o J.'],[1,30,'Pisque um olho de cada vez, 5 vezes.'],[1,30,'Diga o nome de todo mundo da roda.'],
-[1,30,'Mostre a língua para cada pessoa da roda.'],[1,30,'Segure o frasco só com a mão esquerda e conte até 8.'],[1,30,'Diga 5 frutas que começam com letras diferentes.'],[1,30,'Faça cara de mau por 5 segundos.'],[1,30,'Conte de 10 até 1.'],
-[1,30,'Faça carinho no frasco e diga: “calma, meu bebê”.'],[1,30,'Elogie a pessoa à sua direita olhando nos olhos dela.'],[1,30,'Fale os meses do ano.'],[1,30,'Levante o frasco até a altura da testa e desça.'],[1,30,'Diga 3 animais que cabem no bolso.'],
-[1,30,'Coce a cabeça com a mão livre por 5 segundos.'],[1,30,'Dê bom-dia ao frasco com voz de locutor de rádio.'],[1,30,'Bata palma batendo a mão livre na coxa, 5 vezes.'],[1,30,'Diga 4 cores que você está vendo agora.'],[1,30,'Estique o braço com o frasco e conte até 6.'],
-[2,35,'Passe o frasco por trás das costas.'],[2,35,'Sente e levante com o frasco na mão.'],[2,40,'Dê uma volta em si mesmo, bem devagar.'],[2,35,'Segure o frasco só com dois dedos e conte até 5.'],[2,35,'Toque no joelho com o frasco.'],
-[2,40,'Aperte a mão de duas pessoas com a mão livre.'],[2,35,'Conte uma mentira sobre você sem rir.'],[2,35,'Faça sua melhor risada de vilão.'],[2,35,'Imite um robô por 6 segundos.'],[2,40,'Dê 4 passos para trás e volte.'],
-[2,35,'Passe o frasco por baixo de uma perna.'],[2,35,'Cochiche um segredo para o frasco.'],[2,35,'Desenhe um 8 no ar com o cotovelo livre.'],[2,35,'Diga “três pratos de trigo para três tigres tristes”.'],[2,35,'Fique na ponta dos pés e conte até 5.'],
-[2,35,'Toque a ponta do nariz com a mão livre e depois a orelha, 4 vezes.'],[2,35,'Imite alguém da roda até adivinharem quem é.'],[2,35,'Bata um pé no chão no ritmo de uma música, por 6 segundos.'],[2,35,'Faça uma reverência de rei.'],[2,35,'Cante o refrão de uma música que todos conhecem.'],
-[2,35,'Narre um gol com emoção.'],[2,35,'Todos têm 10 segundos para fazer você rir. Ninguém pode encostar!'],
-[3,40,'Equilibre o frasco na palma da mão aberta e conte até 5.'],[3,40,'Imite uma galinha por 6 segundos.'],[3,45,'Sente no chão e levante de novo.'],[3,40,'Equilibre o frasco nas costas da mão por 3 segundos.'],[3,40,'Dance sem tremer por 8 segundos.'],
-[3,40,'Ande 6 passos na ponta dos pés.'],[3,40,'Agache até o chão e suba.'],[3,40,'Faça 3 polichinelos só com as pernas. Boa sorte.'],[3,40,'Passe o frasco por trás das costas e por baixo da perna.'],[3,40,'Dê uma volta em si mesmo num pé só.'],
-[3,40,'Segure o frasco com os dois cotovelos e conte até 4.'],[3,40,'Imite um cachorro se secando. Sem se secar demais.'],[3,40,'Faça a mímica de um filme até adivinharem.'],[3,40,'Cumprimente todos da roda com o pé.'],[3,40,'Ande como caranguejo: 4 passos para cada lado.'],
-[3,40,'Segure o frasco no queixo, com uma das mãos por perto, e conte até 3.'],[3,40,'Todos têm 15 segundos para assustar você. Ninguém pode encostar!'],[3,40,'Troque de lugar com a pessoa à sua frente.'],[3,40,'Fale por 10 segundos sem parar sobre pepinos.'],[3,40,'Mexa o quadril como bambolê, 5 voltas.']];
+[1, 30, "Passe o frasco por trás das costas."],
+[1, 30, "Sente e levante com o frasco na mão."],
+[1, 30, "Levante o frasco acima da cabeça e desça até o joelho."],
+[1, 30, "Troque o frasco de mão 6 vezes."],
+[1, 30, "Dê uma volta inteira em si mesmo."],
+[1, 30, "Fique num pé só e conte até 8."],
+[1, 30, "Estique o braço para o lado e dê 5 passos."],
+[1, 30, "Toque o frasco no pé e volte."],
+[1, 30, "Passe o frasco por baixo de uma perna."],
+[1, 30, "Dê 6 passos para trás."],
+[1, 30, "Agache até o chão e suba."],
+[1, 30, "Desenhe um círculo enorme no ar com o frasco, 3 vezes."],
+[1, 30, "Ande até a parede mais próxima, encoste nela e volte."],
+[1, 30, "Marche no lugar, joelho alto, 10 passos."],
+[1, 30, "Passe o frasco em volta da cintura, uma volta completa."],
+[1, 30, "Escreva seu nome no ar com o frasco."],
+[1, 30, "Cumprimente todos da roda com um toque de mão."],
+[1, 30, "Coloque o frasco no ombro, solte uma das mãos e conte até 5."],
+[2, 35, "Coloque o frasco no verso da mão e conte até 5."],
+[2, 35, "Equilibre o frasco na palma aberta e dê 4 passos."],
+[2, 35, "Sente no chão e levante de novo."],
+[2, 35, "Passe o frasco por baixo das duas pernas, fazendo um 8."],
+[2, 35, "Gire em si mesmo 2 vezes."],
+[2, 35, "Faça 5 agachamentos."],
+[2, 35, "Segure o frasco com dois dedos e dê uma volta em si mesmo."],
+[2, 35, "Ande como caranguejo: 5 passos para cada lado."],
+[2, 35, "Faça 6 polichinelos só com as pernas."],
+[2, 35, "Ande 8 passos na ponta dos pés."],
+[2, 35, "Pule num pé só 3 vezes."],
+[2, 35, "Dance por 8 segundos. A roda bate palma."],
+[2, 35, "Ande agachado, como um pato, 5 passos."],
+[2, 35, "Equilibre o frasco no antebraço e conte até 5."],
+[2, 35, "Rebole como se tivesse um bambolê, 6 voltas."],
+[2, 35, "Troque de lugar com a pessoa à sua frente."],
+[2, 35, "Faça o frasco voar como avião em volta de você, 2 voltas."],
+[2, 35, "Ajoelhe com um joelho, depois com o outro, e levante."],
+[2, 35, "Dê 3 chutes no ar, bem devagar."],
+[2, 35, "Passe o frasco por trás da cabeça, de uma mão para a outra."],
+[3, 40, "Coloque o frasco no verso da mão e dê uma volta em si mesmo."],
+[3, 40, "Faça 5 polichinelos com as pernas e o braço livre."],
+[3, 40, "Equilibre o frasco na palma aberta, agache e levante."],
+[3, 40, "Sente no chão e levante sem usar a mão livre."],
+[3, 40, "Coloque o frasco no verso da mão e ande 6 passos."],
+[3, 40, "Pule 5 vezes no lugar, com os dois pés."],
+[3, 40, "Deite no chão de barriga para cima e levante."],
+[3, 40, "Gire 3 vezes em si mesmo e fique parado num pé só até contar 3."],
+[3, 40, "Imite uma galinha andando pela roda inteira."],
+[3, 40, "Equilibre o frasco em dois dedos esticados e conte até 6."],
+[3, 40, "Segure o frasco com os dois cotovelos e dê 6 passos."],
+[3, 40, "Coloque o frasco no verso da mão, sente e levante."],
+[3, 40, "Faça uma flexão na parede com a mão livre, 4 vezes."],
+[3, 40, "Imite um cachorro se secando. Sem se secar demais."],
+[3, 40, "Faça uma prancha com a mão livre por 3 segundos, ou 4 agachamentos."],
+[3, 40, "Pule num pé só em volta de si mesmo."],
+[3, 40, "Dance o passinho mais difícil que você sabe."],
+[3, 40, "Troque o verso da mão: do verso de uma para o verso da outra."],
+[3, 40, "Todos têm 10 segundos para fazer você rir. Fique num pé só e ninguém encosta!"],
+[3, 40, "Equilibre o frasco no joelho levantado e conte até 3."],
+[0, 11, "Diga 5 frutas trocando o frasco de mão a cada uma."],
+[0, 11, "Diga o alfabeto até o J, um passo por letra."],
+[0, 11, "Conte de 10 até 1 marchando."],
+[0, 12, "Diga o nome de todos da roda apontando o frasco para cada um."],
+[0, 11, "Diga 4 animais e imite o andar do último."],
+[0, 12, "Diga “três tigres tristes” 3 vezes, girando."],
+[0, 11, "Diga 5 coisas da cozinha, um agachamento para cada."],
+[0, 12, "Fale os meses do ano andando de costas."]];
 const PERS=['Dona Faísca','Nestor','Pururuca','Doutor Gelo','Tita','Bafo','Madame Cacto','Zé Antena'];
 const SENS={calma:['Calma',2.3,4.5],normal:['Normal',1.5,7],curto:['Pavio curto',.95,10]};
 
@@ -240,8 +293,8 @@ async function porta(jaTocou){mudaModo('calib');agit=0;racha=0;acorda();
 function teste(){mudaModo('calib');agit=0;ui.innerHTML=`<div class="card col" style="margin-top:48px;gap:8px"><h2>Balance para testar</h2><p>Trave a rotação da tela e veja até onde dá para mexer.</p><div class="bar"><i id="bi"></i></div><p id="bt">Parado</p></div><button class="b" id="a">Começar</button>`;on_('#a',comeca)}
 function comeca(){jogs.forEach(j=>{j.v=3;j.nome=j.n.trim()||PERS[j.p]});for(let i=jogs.length;i-->1;){const k=Math.random()*(i+1)|0;[jogs[i],jogs[k]]=[jogs[k],jogs[i]]}vez=0;volta=0;dias=0;saco=[];pronto()}
 function pronto(){mudaModo('pronto');agit=0;racha=0;ultima=0;const j=J();ui.innerHTML=`<div class="card" style="margin-top:48px"><div class="vez"><span>Frasco novo</span>${vidas(j)}</div><h2>${esc(j.nome)}, é com você</h2><p>Segure firme. Quando tocar, ele acorda.</p></div><button class="b g sobe" id="a">Peguei o frasco</button>`;on_('#a',joga)}
-function sorteia(){const n=volta<1?[1]:volta<2?[1,2]:volta<4?[2,3]:[3];let f=MISSOES.filter(m=>n.includes(m[0])&&!saco.includes(m));if(!f.length){saco=[];f=MISSOES.filter(m=>n.includes(m[0]))}const m=pick(f);saco.push(m);return m}
-function joga(){missao=sorteia();pavio=pavioT=missao[1];passe=null;mudaModo('joga');const j=J();ui.innerHTML=`<div class="card" style="margin-right:52px"><div class="vez"><span>${esc(j.nome)}</span>${vidas(j)}</div><p class="miss">${missao[2]}</p></div><button class="b g sobe" id="a">Feito</button>`;on_('#a',()=>{if(tmodo<1.2)return;A.feito();dias++;entrega()})}
+function sorteia(){const n=saco.length>2&&saco[saco.length-1][0]&&Math.random()<.14?[0]:volta<1?[1]:volta<2?[1,2]:volta<4?[2,3]:[3];let f=MISSOES.filter(m=>n.includes(m[0])&&!saco.includes(m));if(!f.length){saco=saco.filter(m=>!n.includes(m[0]));f=MISSOES.filter(m=>n.includes(m[0]))}const m=pick(f);saco.push(m);return m}
+function joga(){missao=sorteia();pavio=pavioT=missao[1];passe=null;mudaModo('joga');const j=J();ui.innerHTML=`<div class="card" style="margin-right:52px"><div class="vez"><span>${esc(j.nome)}</span>${vidas(j)}</div>${missao[0]?'':'<p class="raio">Relâmpago! Pavio curtinho</p>'}<p class="miss">${missao[2]}</p></div><button class="b g sobe" id="a">Feito</button>`;on_('#a',()=>{if(tmodo<1.2)return;A.feito();dias++;entrega()})}
 function proximo(){let n=vez;do{n++;if(n>=jogs.length){n=0;volta++}}while(jogs[n].v<=0);return n}
 function entrega(){const de=vez;vez=proximo();passe=de;pavio=pavioT=18;mudaModo('passa');ui.innerHTML=`<div class="card" style="margin-right:52px"><p>Ele ainda está vivo. Passe com cuidado para</p><h2 style="font-size:30px">${esc(J().nome)}</h2></div><button class="b sobe" id="a">Peguei</button>`;on_('#a',()=>{if(tmodo<.6)return;joga()})}
 function pausar(){const m=modo;mudaModo('pausa');const h=ui.innerHTML;ui.innerHTML=`<div class="card" style="margin-top:48px"><h2>Pausa</h2><p>O frasco cochilou.</p></div><button class="b" id="a">Continuar</button>`;on_('#a',()=>{agit=0;if(m==='passa'&&passe!=null){mudaModo('passa');ui.innerHTML=h;on_('#a',()=>joga())}else{mudaModo('joga');ui.innerHTML=h;on_('#a',()=>{A.feito();dias++;entrega()})}})}
@@ -283,7 +336,7 @@ function quadro(n){requestAnimationFrame(quadro);let dt=Math.min(.05,(n-antes)/1
     if(S.s>morto)agit+=k*(S.s-morto)**1.5*dt;else agit-=7*dt;
     if(modo==='calib')agit=clamp(agit-(S.s>morto?0:20*dt),0,100);
     else{if(agit>=95){if(!ultima){ultima=t;vibra(60)}if(t-ultima<.6){agit=Math.min(agit,97);lento=.25}}else if(agit<80)ultima=0;agit=Math.max(0,agit);racha=Math.max(racha,clamp((agit-60)/38));
-      if(tmodo>1||modo==='passa')pavio-=dt;if(agit>=100||pavio<=0)explode()}
+      if(tmodo>(missao&&missao[0]?1:2)||modo==='passa')pavio-=dt;if(agit>=100||pavio<=0)explode()}
     coracao-=dt;if(vivo&&agit>45&&coracao<0){A.batida(agit/100);if(agit>70)vibra(25);coracao=1.05-agit/100*.65}
     tq-=dt;if(vivo&&pavio<8&&tq<0){A.tique();tq=pavio<3?.22:.5}A.zum(agit/100)}else if(modo!=='boom')A.zum(0);
   if(modo==='calib'){const b=$('#bi');if(b){b.style.width=agit+'%';b.style.background=rampa(['#b6e021','#ffd21f','#f0341c'],agit/100);$('#bt').textContent=agit>=99?'Aqui já tinha explodido':agit>60?'Perigo!':agit>20?'Epa…':'Parado'}}
@@ -304,7 +357,7 @@ function quadro(n){requestAnimationFrame(quadro);let dt=Math.min(.05,(n-antes)/1
   fumaca(X,puffs.filter(q=>q.t>0));desP(X);X.restore();
   if(modo==='boom'&&boomT>.28&&boomT<.75){X.globalAlpha=1-(boomT-.28)/.47;X.fillStyle='#fff';X.fillRect(0,0,W,H);X.globalAlpha=1}
   if(vivo&&lento<1){X.fillStyle='rgba(255,255,255,.16)';X.fillRect(0,0,W,H)}}
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__n={S,forca,set:o=>{if('agit'in o)agit=o.agit;if('fim'in o)boom.fim=o.fim;if('pavio'in o)pavio=o.pavio;if('racha'in o)racha=o.racha},get:()=>({modo,agit,vez,volta,dias,pavio,boomT,boom,jogs})};
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__n={S,forca,set:o=>{if('agit'in o)agit=o.agit;if('fim'in o)boom.fim=o.fim;if('pavio'in o)pavio=o.pavio;if('racha'in o)racha=o.racha},get:()=>({missao,modo,agit,vez,volta,dias,pavio,boomT,boom,jogs})};
 let ir=false;try{ir=sessionStorage.getItem('nitro:ir');sessionStorage.removeItem('nitro:ir')}catch(e){}
 ir?porta(false):titulo();requestAnimationFrame(quadro);
 }</script></body></html>
